@@ -1,0 +1,327 @@
+package com.example.vacationapp.UI;
+
+import android.app.*;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.vacationapp.R;
+import com.example.vacationapp.database.VacationRepository;
+import com.example.vacationapp.entities.Excursion;
+import com.example.vacationapp.entities.Vacation;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.text.*;
+import java.util.ArrayList;
+import java.util.*;
+import java.util.List;
+
+public class VacationDetails extends AppCompatActivity {
+    // com.example.vacationapp.util.Keys.java
+    // id and tag misalignment - trying to use final declaration for consistency
+    public final class Keys {
+        private Keys() {}
+        public static final String VACATION_ID   = "vacationID";
+        public static final String EXCURSION_ID  = "excursionID";
+        public static final String VACATION_NAME = "vacationName";
+        public static final String HOTEL         = "hotel";
+        public static final String START_DATE    = "startDate";
+        public static final String END_DATE      = "endDate";
+    }
+
+    String name;
+    String hotel;
+    String startDate;
+    String endDate;
+    int vacationID;
+    EditText editName;
+    EditText editHotel;
+    EditText editStartDate;
+    EditText editEndDate;
+    VacationRepository vacationRepository;
+    Vacation currentVacation;
+    int numExcursions;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_vacation_details);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // QOL accessibility feature - pending
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+
+        editName       = findViewById(R.id.titletext);
+        editHotel      = findViewById(R.id.hoteltext);
+        editStartDate  = findViewById(R.id.starttext);
+        editEndDate    = findViewById(R.id.endtext);
+        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
+        FloatingActionButton fab  = findViewById(R.id.floatingActionButton);
+
+
+        vacationRepository = new VacationRepository(getApplication());
+
+
+        Intent intent = getIntent();
+        vacationID = intent.getIntExtra("vacationID",
+                intent.getIntExtra("id", -1)); // fallback
+        name      = intent.getStringExtra("vacationName");
+        if (name == null) name = intent.getStringExtra("name");
+        hotel     = intent.getStringExtra("hotel");
+        startDate = intent.getStringExtra("startDate");
+        endDate   = intent.getStringExtra("endDate");
+
+
+
+        // initial format throwing errors - attempting this format instead
+        if (name != null)      editName.setText(name);
+        if (hotel != null)     editHotel.setText(hotel);
+        if (startDate != null) editStartDate.setText(startDate);
+        if (endDate != null)   editEndDate.setText(endDate);
+
+
+        // date picker not functional - debugging
+        editStartDate.setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            new DatePickerDialog(
+                    VacationDetails.this,
+                    (view, y, m, d) -> editStartDate.setText(String.format(Locale.US, "%02d/%02d/%04d", m + 1, d, y)),
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
+            ).show();
+        });
+
+        editEndDate.setOnClickListener(v -> {
+            Calendar c = Calendar.getInstance();
+            new DatePickerDialog(
+                    VacationDetails.this,
+                    (view, y, m, d) -> editEndDate.setText(String.format(Locale.US, "%02d/%02d/%04d", m + 1, d, y)),
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
+            ).show();
+        });
+
+
+        List<Excursion> filteredExcursions = new ArrayList<>();
+        List<Excursion> all = vacationRepository.getmAllExcursions();
+        if (all != null) {
+            for (Excursion e : all) {
+                if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+            }
+        }
+        ExcursionAdapter adapter = new ExcursionAdapter(this);
+        recyclerView.setAdapter(adapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter.setmExcursions(filteredExcursions);
+
+        fab.setOnClickListener(v -> {
+            Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
+            add.putExtra(ExcursionDetails.Keys.VACATION_ID, vacationID);
+            add.putExtra(ExcursionDetails.Keys.START_DATE, editStartDate.getText().toString());
+            add.putExtra(ExcursionDetails.Keys.END_DATE,   editEndDate.getText().toString());
+            startActivity(add);
+        });
+    }
+
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_vacationdetails, menu);
+        return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        // QOL fix - may remove - see above if giving errors
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        // sharing feature
+        if (id == R.id.vacationsave) {
+
+            String name  = editName.getText().toString().trim();
+            String hotel = editHotel.getText().toString().trim();
+            String start = editStartDate.getText().toString().trim();
+            String end   = editEndDate.getText().toString().trim();
+
+            if (name.isEmpty() || hotel.isEmpty() || start.isEmpty() || end.isEmpty()) {
+                Toast.makeText(this, "All fields are required", Toast.LENGTH_LONG).show();
+                return true;
+            }
+
+            // date picker - need to correct errror with duplicate date field for excursions
+            SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+            sdf.setLenient(false);
+            try {
+                Date startDate = sdf.parse(start);
+                Date endDate   = sdf.parse(end);
+                if (startDate.after(endDate)) {
+                    Toast.makeText(this, "End date must be after start date", Toast.LENGTH_LONG).show();
+                    return true;
+                }
+            } catch (ParseException e) {
+                Toast.makeText(this, "Dates must be in MM/DD/YYYY format", Toast.LENGTH_LONG).show();
+                return true;
+            }
+
+            Vacation vacation = new Vacation(
+                    vacationID,
+                    name,
+                    hotel,
+                    start,
+                    end
+            );
+
+            if (vacationID == -1) {
+                List<Vacation> all = vacationRepository.getmAllVacations();
+                vacationID = (all.size() == 0) ? 1 : all.get(all.size() - 1).getVacationID() + 1;
+                vacation.setVacationID(vacationID);
+                vacationRepository.insert(vacation);
+            } else {
+                vacationRepository.update(vacation);
+            }
+
+            Toast.makeText(this, "Vacation saved", Toast.LENGTH_SHORT).show();
+            finish();
+            return true;
+        }
+
+        // tracking for debugging - share function
+        else if (id == R.id.vacationshare) {
+            StringBuilder shareText = new StringBuilder();
+            shareText.append("Vacation: ").append(editName.getText().toString()).append("\n");
+            shareText.append("Hotel: ").append(editHotel.getText().toString()).append("\n");
+            shareText.append("Start: ").append(editStartDate.getText().toString()).append("\n");
+            shareText.append("End: ").append(editEndDate.getText().toString()).append("\n\n");
+            shareText.append("Excursions:\n");
+
+            for (Excursion e : vacationRepository.getmAllExcursions()) {
+                if (e.getVacationID() == vacationID) {
+                    shareText.append(" - ").append(e.getExcursionName())
+                            .append(" on ").append(e.getExcursionDate()).append("\n");
+// notes weren't properly sharing - appended note section IF present
+                    if (e.getNote() != null && !e.getNote().trim().isEmpty()) {
+                        shareText.append(" — Note: ").append(e.getNote().trim());
+                    }
+
+                    shareText.append("\n");
+
+                }
+            }
+
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.putExtra(Intent.EXTRA_TEXT, shareText.toString());
+            sendIntent.setType("text/plain");
+            startActivity(Intent.createChooser(sendIntent, null));
+            return true;
+        }
+
+        // notifying - potentially causing crash
+        else if (id == R.id.vacationnotify) {
+            String name  = editName.getText().toString().trim();
+            String start = editStartDate.getText().toString().trim();
+            String end   = editEndDate.getText().toString().trim();
+
+            if (name.isEmpty() || start.isEmpty() || end.isEmpty()) {
+                Toast.makeText(this, "Enter name, start, and end date first", Toast.LENGTH_LONG).show();
+                return true;
+            }
+
+            SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+            sdf.setLenient(false);
+            try {
+                Date startDate = sdf.parse(start);
+                Date endDate   = sdf.parse(end);
+
+                scheduleNotification(startDate.getTime(), name + " starts today!");
+                scheduleNotification(endDate.getTime(),   name + " ends today!");
+
+                Toast.makeText(this, "Notifications set!", Toast.LENGTH_LONG).show();
+            } catch (ParseException e) {
+                Toast.makeText(this, "Please enter valid start/end dates (MM/DD/YYYY)", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
+
+
+        else if (id == R.id.vacationdelete) {
+
+            Vacation toDelete = null;
+            for (Vacation vac : vacationRepository.getmAllVacations()) {
+                if (vac.getVacationID() == vacationID) {
+                    toDelete = vac;
+                    break;
+                }
+            }
+
+            if (toDelete == null) {
+                Toast.makeText(this, "Nothing to delete", Toast.LENGTH_LONG).show();
+                return true;
+            }
+
+
+            int numExcursions = 0;
+            for (Excursion ex : vacationRepository.getmAllExcursions()) {
+                if (ex.getVacationID() == vacationID) numExcursions++;
+            }
+
+            if (numExcursions == 0) {
+                vacationRepository.delete(toDelete);
+                Toast.makeText(this, toDelete.getVacationName() + " was deleted", Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Can't delete a vacation with excursions", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onResume() {
+// attempting to resolve issue with vacation fields clearing
+        super.onResume();
+        RecyclerView recyclerView=findViewById(R.id.excursionrecyclerview);
+        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        recyclerView.setAdapter(excursionAdapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        List<Excursion> filteredExcursions = new ArrayList<>();
+
+        for (Excursion e : vacationRepository.getmAllExcursions()) {
+            if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+        }
+        excursionAdapter.setmExcursions(filteredExcursions);
+
+        Toast.makeText(VacationDetails.this,"refresh list",Toast.LENGTH_LONG).show();
+    }
+    private void scheduleNotification(long triggerTime, String message) {
+        Intent intent = new Intent(this, MyReceiver.class);
+        intent.putExtra("key", message);
+
+        PendingIntent sender = PendingIntent.getBroadcast(
+                this,
+                new Random().nextInt(),
+                intent,
+                PendingIntent.FLAG_IMMUTABLE
+        );
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, sender);
+    }
+
+
+}
