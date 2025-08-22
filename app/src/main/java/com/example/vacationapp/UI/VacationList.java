@@ -2,9 +2,12 @@ package com.example.vacationapp.UI;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -25,6 +28,7 @@ import java.util.List;
 
 public class VacationList extends AppCompatActivity {
     private VacationRepository vacationRepository;
+    private VacationAdapter vacationAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +56,25 @@ public class VacationList extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         vacationAdapter.setVacations(allVacations);
         //System.out.println(getIntent().getStringExtra("test")); kept just in case ?
+
+        // filtered search set up
+
+        EditText searchInput = findViewById(R.id.searchInput);
+        searchInput.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                List<Vacation> filtered = vacationRepository.searchVacations(s.toString());
+                vacationAdapter.setVacations(filtered);
+            }
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+        });
+
     }
 
     @Override
@@ -66,10 +89,17 @@ public class VacationList extends AppCompatActivity {
         super.onResume();
         List<Vacation> allVacations=vacationRepository.getmAllVacations();
         RecyclerView recyclerView=findViewById(R.id.recyclerview);
-        final VacationAdapter vacationAdapter=new VacationAdapter(this);
-        recyclerView.setAdapter(vacationAdapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        if (recyclerView.getAdapter() == null) {
+            final VacationAdapter vacationAdapter = new VacationAdapter(this);
+            recyclerView.setAdapter(vacationAdapter);
+            recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        }
+        EditText searchInput = findViewById(R.id.searchInput);
+        String q = searchInput.getText() == null ? "" : searchInput.getText().toString();
+        List<Vacation> list = q.isEmpty() ? vacationRepository.getmAllVacations() : vacationRepository.searchVacations(q);
+        vacationAdapter.setVacations(list);
         vacationAdapter.setVacations(allVacations);
+        // verify that there isn't unexpected interaction between variables ^ *****
 
         //Toast.makeText(VacationDetails.this,"refresh list",Toast.LENGTH_LONG).show();
     }

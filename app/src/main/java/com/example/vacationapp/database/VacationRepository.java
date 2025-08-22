@@ -116,6 +116,14 @@ public class VacationRepository {
             e.printStackTrace();
         }
     }
+    // adding search ability
+    public List<Vacation> searchVacations(String raw) {
+        final String q = "%" + (raw == null ? "" : raw.trim()) + "%";
+        databaseExecutor.execute(() -> {  });
+        try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+        return mVacationDao.search(q);
+    }
+
 
 }
 

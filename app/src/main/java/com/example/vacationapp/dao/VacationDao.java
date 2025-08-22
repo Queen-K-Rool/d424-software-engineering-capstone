@@ -16,5 +16,8 @@ public interface VacationDao {
 
     @Query("SELECT * FROM VACATIONS ORDER BY vacationID ASC")
     List<Vacation> getAllVacations();
+    // adding search feature
+    @Query("SELECT * FROM VACATIONS WHERE vacationName LIKE :q OR hotel LIKE :q ORDER BY vacationID ASC")
+    List<Vacation> search(String q);
 }
 

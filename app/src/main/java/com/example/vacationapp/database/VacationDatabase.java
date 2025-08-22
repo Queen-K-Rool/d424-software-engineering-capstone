@@ -4,7 +4,7 @@ import android.content.*;
 import com.example.vacationapp.dao.*;
 import com.example.vacationapp.entities.*;
 
-@Database(entities = {Vacation.class, Excursion.class}, version = 7, exportSchema = false)
+@Database(entities = {Vacation.class, Excursion.class}, version = 8, exportSchema = false)
 public abstract class VacationDatabase extends RoomDatabase {
 
     public abstract VacationDao vacationDao();
