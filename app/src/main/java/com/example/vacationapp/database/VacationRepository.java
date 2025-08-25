@@ -3,11 +3,17 @@ import androidx.room.*;
 import android.app.*;
 import com.example.vacationapp.dao.*;
 import com.example.vacationapp.entities.*;
-
+import android.os.Handler;
+import android.os.Looper;
+import java.util.concurrent.ExecutorService;
+import java.util.function.Consumer;
 import java.util.concurrent.*;
 import java.util.*;
 
 public class VacationRepository {
+    private final ExecutorService io = VacationDatabase.databaseWriteExecutor;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
     private ExcursionDao mExcursionDao;
     private VacationDao mVacationDao;
     private List<Vacation> mAllVacations;
@@ -20,7 +26,21 @@ public class VacationRepository {
         mExcursionDao=db.excursionDao();
         mVacationDao=db.vacationDao();
     }
-
+    // might need to replace Consumer with Callback
+    // verifying first, if needed will add public interface Callback<T> { void accept(T value); }
+    public void searchVacationsAsync(String raw, Consumer<List<Vacation>> callback) {
+        final String q = "%" + (raw == null ? "" : raw.trim()) + "%";
+        io.execute(() -> {
+            List<Vacation> res = mVacationDao.search(q);
+            main.post(() -> callback.accept(res));
+        });
+    }
+    public void loadAllVacationsAsync(Consumer<List<Vacation>> callback) {
+        io.execute(() -> {
+            List<Vacation> res = mVacationDao.getAllVacations();
+            main.post(() -> callback.accept(res));
+        });
+    }
     public List<Vacation>getmAllVacations(){
         databaseExecutor.execute(()->{
             mAllVacations=mVacationDao.getAllVacations();

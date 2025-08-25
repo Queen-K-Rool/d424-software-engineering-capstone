@@ -31,7 +31,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class ExcursionDetails extends AppCompatActivity {
+public class ExcursionDetails extends BaseActivity {
 
 // com.example.vacationapp.util.Keys.java
 // using final Keys to avoid keyword deviation
@@ -55,6 +55,19 @@ public class ExcursionDetails extends AppCompatActivity {
 
 
     private VacationRepository vacationRepository;
+
+    private boolean validateExcursion(String name, String date) {
+        if (name == null || name.trim().isEmpty()) {
+            Toast.makeText(this, "Excursion name is required", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (date == null || date.trim().isEmpty()) {
+            Toast.makeText(this, "Excursion date is required", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
+    }
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

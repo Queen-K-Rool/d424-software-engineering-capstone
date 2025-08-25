@@ -9,7 +9,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
-
+import android.os.Handler;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -26,9 +26,13 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.List;
 
-public class VacationList extends AppCompatActivity {
+public class VacationList extends BaseActivity {
     private VacationRepository vacationRepository;
     private VacationAdapter vacationAdapter;
+    private RecyclerView recyclerView;
+    private EditText searchInput;
+    private final Handler debounceHandler = new Handler();
+    private Runnable pendingSearch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,33 +52,48 @@ public class VacationList extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        RecyclerView recyclerView=findViewById(R.id.recyclerview);
-        vacationRepository=new VacationRepository(getApplication());
-        List<Vacation> allVacations=vacationRepository.getmAllVacations();
-        final VacationAdapter vacationAdapter=new VacationAdapter(this);
+        RecyclerView recyclerView = findViewById(R.id.recyclerview);
+        searchInput = findViewById(R.id.searchInput);
+        vacationRepository = new VacationRepository(getApplication());
+        List<Vacation> allVacations = vacationRepository.getmAllVacations();
+        vacationAdapter = new VacationAdapter(this);
         recyclerView.setAdapter(vacationAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         vacationAdapter.setVacations(allVacations);
+
+
+        vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+
         //System.out.println(getIntent().getStringExtra("test")); kept just in case ?
 
         // filtered search set up
 
         EditText searchInput = findViewById(R.id.searchInput);
-        searchInput.addTextChangedListener(new TextWatcher() {
+        if (searchInput != null) {
+            searchInput.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void afterTextChanged(Editable s) {
+                    if (pendingSearch != null) debounceHandler.removeCallbacks(pendingSearch);
+                    final String q = s == null ? "" : s.toString();
+                    pendingSearch = () -> {
+                        if (q.isEmpty()) {
+                            vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+                        } else {
+                            vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
+                        }
+                    };
+                    debounceHandler.postDelayed(pendingSearch, 250); // 250ms debounce
+                }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-                List<Vacation> filtered = vacationRepository.searchVacations(s.toString());
-                vacationAdapter.setVacations(filtered);
-            }
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-        });
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
 
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+            });
+        }
     }
 
     @Override
@@ -83,49 +102,62 @@ public class VacationList extends AppCompatActivity {
         return true;
 
     }
+
     @Override
     protected void onResume() {
 
         super.onResume();
-        List<Vacation> allVacations=vacationRepository.getmAllVacations();
-        RecyclerView recyclerView=findViewById(R.id.recyclerview);
+        List<Vacation> allVacations = vacationRepository.getmAllVacations();
+        RecyclerView recyclerView = findViewById(R.id.recyclerview);
         if (recyclerView.getAdapter() == null) {
-            final VacationAdapter vacationAdapter = new VacationAdapter(this);
+            vacationAdapter = new VacationAdapter(this);
             recyclerView.setAdapter(vacationAdapter);
             recyclerView.setLayoutManager(new LinearLayoutManager(this));
         }
         EditText searchInput = findViewById(R.id.searchInput);
-        String q = searchInput.getText() == null ? "" : searchInput.getText().toString();
-        List<Vacation> list = q.isEmpty() ? vacationRepository.getmAllVacations() : vacationRepository.searchVacations(q);
+        String q = (searchInput != null && searchInput.getText() != null) ? searchInput.getText().toString() : "";
+        List<Vacation> list = q.isEmpty()
+                ? vacationRepository.getmAllVacations()
+                : vacationRepository.searchVacations(q);
         vacationAdapter.setVacations(list);
-        vacationAdapter.setVacations(allVacations);
+        // removed vacationAdapter.setVacations(allVacations) because it was overriding the list
         // verify that there isn't unexpected interaction between variables ^ *****
 
         //Toast.makeText(VacationDetails.this,"refresh list",Toast.LENGTH_LONG).show();
     }
 
-
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.sample) {
-            vacationRepository=new VacationRepository(getApplication());
-            //Toast.makeText(ProductList.this,"put in sample data",Toast.LENGTH_LONG).show();
-            Vacation vacation = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25");
-            vacationRepository.insert(vacation);
-            vacation = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25");
-            vacationRepository.insert(vacation);
-            Excursion excursion=new Excursion(0,"Kayaking","8/12/2025",1, "Bring swimsuit");
-            vacationRepository.insert(excursion);
-            excursion=new Excursion(0,"Hiking","10/25/2025",1, "Wear comfy shoes");
-            vacationRepository.insert(excursion);
-            return true;
-        }
-        if (item.getItemId() == android.R.id.home) {
-            this.finish();
-            //Intent intent=new Intent(VacationList.this,VacationDetails.class);
-            //startActivity(intent);
-            return true;
-        }
-        return true;
-    }
+        int id = item.getItemId();
 
+        if (id == R.id.menu_report) {
+            startActivity(new Intent(this, ReportActivity.class));
+            return true;
+        } else if (id == R.id.sample) {
+            vacationRepository = new VacationRepository(getApplication());
+            Vacation v = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25");
+            vacationRepository.insert(v);
+            v = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25");
+            vacationRepository.insert(v);
+            Excursion e = new Excursion(0, "Kayaking", "8/12/2025", 1, "Bring swimsuit");
+            vacationRepository.insert(e);
+            e = new Excursion(0, "Hiking", "10/25/2025", 1, "Wear comfy shoes");
+            vacationRepository.insert(e);
+            Toast.makeText(this, "Sample data inserted", Toast.LENGTH_SHORT).show();
+
+            // refresh - possibly causing the crash
+            List<Vacation> list = (searchInput != null && searchInput.getText() != null
+                    && !searchInput.getText().toString().isEmpty()) ? vacationRepository.searchVacations(searchInput.getText().toString())
+                    : vacationRepository.getmAllVacations();
+            vacationAdapter.setVacations(list);
+            return true;
+        } else if (id == android.R.id.home) {
+            finish();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
 }
+
+

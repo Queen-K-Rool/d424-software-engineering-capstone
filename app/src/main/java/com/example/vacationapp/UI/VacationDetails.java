@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.*;
 import java.util.List;
 
-public class VacationDetails extends AppCompatActivity {
+public class VacationDetails extends BaseActivity {
     // com.example.vacationapp.util.Keys.java
     // id and tag misalignment - trying to use final declaration for consistency
     public final class Keys {
@@ -54,6 +54,27 @@ public class VacationDetails extends AppCompatActivity {
     VacationRepository vacationRepository;
     Vacation currentVacation;
     int numExcursions;
+
+    private boolean validateVacation(String name, String hotel, String start, String end) {
+        if (name == null || name.trim().isEmpty()) {
+            Toast.makeText(this, "Vacation name is required", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (start == null || start.trim().isEmpty() || end == null || end.trim().isEmpty()) {
+            Toast.makeText(this, "Start and end dates are required", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        try {
+            DateFormat df = new SimpleDateFormat("M/d/yy", Locale.US);
+            if (df.parse(end).before(df.parse(start))) {
+                Toast.makeText(this, "End date must be after start date", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        } catch (ParseException ignored) {}
+        return true;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
