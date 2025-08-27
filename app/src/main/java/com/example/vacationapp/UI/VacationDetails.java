@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -33,19 +34,22 @@ public class VacationDetails extends BaseActivity {
     // com.example.vacationapp.util.Keys.java
     // id and tag misalignment - trying to use final declaration for consistency
     public final class Keys {
-        private Keys() {}
-        public static final String VACATION_ID   = "vacationID";
-        public static final String EXCURSION_ID  = "excursionID";
+        private Keys() {
+        }
+
+        public static final String VACATION_ID = "vacationID";
+        public static final String EXCURSION_ID = "excursionID";
         public static final String VACATION_NAME = "vacationName";
-        public static final String HOTEL         = "hotel";
-        public static final String START_DATE    = "startDate";
-        public static final String END_DATE      = "endDate";
+        public static final String HOTEL = "hotel";
+        public static final String START_DATE = "startDate";
+        public static final String END_DATE = "endDate";
     }
 
     String name;
     String hotel;
     String startDate;
     String endDate;
+    String region;
     int vacationID;
     EditText editName;
     EditText editHotel;
@@ -54,6 +58,7 @@ public class VacationDetails extends BaseActivity {
     VacationRepository vacationRepository;
     Vacation currentVacation;
     int numExcursions;
+    private long currentVacationId = -1L;
 
     private boolean validateVacation(String name, String hotel, String start, String end) {
         if (name == null || name.trim().isEmpty()) {
@@ -71,7 +76,8 @@ public class VacationDetails extends BaseActivity {
                 Toast.makeText(this, "End date must be after start date", Toast.LENGTH_SHORT).show();
                 return false;
             }
-        } catch (ParseException ignored) {}
+        } catch (ParseException ignored) {
+        }
         return true;
     }
 
@@ -81,19 +87,20 @@ public class VacationDetails extends BaseActivity {
         setContentView(R.layout.activity_vacation_details);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true); // QOL accessibility feature - pending
 
+        currentVacationId = getIntent().getLongExtra("vacationId", -1L);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-
-        editName       = findViewById(R.id.titletext);
-        editHotel      = findViewById(R.id.hoteltext);
-        editStartDate  = findViewById(R.id.starttext);
-        editEndDate    = findViewById(R.id.endtext);
+        editName = findViewById(R.id.titletext);
+        editHotel = findViewById(R.id.hoteltext);
+        editStartDate = findViewById(R.id.starttext);
+        editEndDate = findViewById(R.id.endtext);
         RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
-        FloatingActionButton fab  = findViewById(R.id.floatingActionButton);
+        FloatingActionButton fab = findViewById(R.id.floatingActionButton);
 
 
         vacationRepository = new VacationRepository(getApplication());
@@ -102,19 +109,18 @@ public class VacationDetails extends BaseActivity {
         Intent intent = getIntent();
         vacationID = intent.getIntExtra("vacationID",
                 intent.getIntExtra("id", -1)); // fallback
-        name      = intent.getStringExtra("vacationName");
+        name = intent.getStringExtra("vacationName");
         if (name == null) name = intent.getStringExtra("name");
-        hotel     = intent.getStringExtra("hotel");
+        hotel = intent.getStringExtra("hotel");
         startDate = intent.getStringExtra("startDate");
-        endDate   = intent.getStringExtra("endDate");
-
+        endDate = intent.getStringExtra("endDate");
 
 
         // initial format throwing errors - attempting this format instead
-        if (name != null)      editName.setText(name);
-        if (hotel != null)     editHotel.setText(hotel);
+        if (name != null) editName.setText(name);
+        if (hotel != null) editHotel.setText(hotel);
         if (startDate != null) editStartDate.setText(startDate);
-        if (endDate != null)   editEndDate.setText(endDate);
+        if (endDate != null) editEndDate.setText(endDate);
 
 
         // date picker not functional - debugging
@@ -153,15 +159,32 @@ public class VacationDetails extends BaseActivity {
             Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
             add.putExtra(ExcursionDetails.Keys.VACATION_ID, vacationID);
             add.putExtra(ExcursionDetails.Keys.START_DATE, editStartDate.getText().toString());
-            add.putExtra(ExcursionDetails.Keys.END_DATE,   editEndDate.getText().toString());
+            add.putExtra(ExcursionDetails.Keys.END_DATE, editEndDate.getText().toString());
             startActivity(add);
         });
+        Button btnLodging = findViewById(R.id.btnLodging);
+        if (btnLodging != null) {
+            btnLodging.setOnClickListener(v -> {
+                if (currentVacationId <= 0) {
+                    Toast.makeText(this, "No vacation selected yet.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent i = new Intent(VacationDetails.this, LodgingListActivity.class);
+                i.putExtra("vacationId", currentVacationId);
+                startActivity(i);
+            });
+        } else {
+            // If you see this, you're inflating a different layout than you think
+            Toast.makeText(this, "Lodging button not found in layout.", Toast.LENGTH_SHORT).show();
+        }
+
     }
 
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_vacationdetails, menu);
         return true;
     }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
@@ -173,10 +196,10 @@ public class VacationDetails extends BaseActivity {
         // sharing feature
         if (id == R.id.vacationsave) {
 
-            String name  = editName.getText().toString().trim();
+            String name = editName.getText().toString().trim();
             String hotel = editHotel.getText().toString().trim();
             String start = editStartDate.getText().toString().trim();
-            String end   = editEndDate.getText().toString().trim();
+            String end = editEndDate.getText().toString().trim();
 
             if (name.isEmpty() || hotel.isEmpty() || start.isEmpty() || end.isEmpty()) {
                 Toast.makeText(this, "All fields are required", Toast.LENGTH_LONG).show();
@@ -188,7 +211,7 @@ public class VacationDetails extends BaseActivity {
             sdf.setLenient(false);
             try {
                 Date startDate = sdf.parse(start);
-                Date endDate   = sdf.parse(end);
+                Date endDate = sdf.parse(end);
                 if (startDate.after(endDate)) {
                     Toast.makeText(this, "End date must be after start date", Toast.LENGTH_LONG).show();
                     return true;
@@ -203,7 +226,8 @@ public class VacationDetails extends BaseActivity {
                     name,
                     hotel,
                     start,
-                    end
+                    end,
+                    region
             );
 
             if (vacationID == -1) {
@@ -252,9 +276,9 @@ public class VacationDetails extends BaseActivity {
 
         // notifying - potentially causing crash
         else if (id == R.id.vacationnotify) {
-            String name  = editName.getText().toString().trim();
+            String name = editName.getText().toString().trim();
             String start = editStartDate.getText().toString().trim();
-            String end   = editEndDate.getText().toString().trim();
+            String end = editEndDate.getText().toString().trim();
 
             if (name.isEmpty() || start.isEmpty() || end.isEmpty()) {
                 Toast.makeText(this, "Enter name, start, and end date first", Toast.LENGTH_LONG).show();
@@ -265,20 +289,17 @@ public class VacationDetails extends BaseActivity {
             sdf.setLenient(false);
             try {
                 Date startDate = sdf.parse(start);
-                Date endDate   = sdf.parse(end);
+                Date endDate = sdf.parse(end);
 
                 scheduleNotification(startDate.getTime(), name + " starts today!");
-                scheduleNotification(endDate.getTime(),   name + " ends today!");
+                scheduleNotification(endDate.getTime(), name + " ends today!");
 
                 Toast.makeText(this, "Notifications set!", Toast.LENGTH_LONG).show();
             } catch (ParseException e) {
                 Toast.makeText(this, "Please enter valid start/end dates (MM/DD/YYYY)", Toast.LENGTH_LONG).show();
             }
             return true;
-        }
-
-
-        else if (id == R.id.vacationdelete) {
+        } else if (id == R.id.vacationdelete) {
 
             Vacation toDelete = null;
             for (Vacation vac : vacationRepository.getmAllVacations()) {
@@ -316,7 +337,7 @@ public class VacationDetails extends BaseActivity {
     protected void onResume() {
 // attempting to resolve issue with vacation fields clearing
         super.onResume();
-        RecyclerView recyclerView=findViewById(R.id.excursionrecyclerview);
+        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -327,8 +348,9 @@ public class VacationDetails extends BaseActivity {
         }
         excursionAdapter.setmExcursions(filteredExcursions);
 
-        Toast.makeText(VacationDetails.this,"refresh list",Toast.LENGTH_LONG).show();
+        Toast.makeText(VacationDetails.this, "refresh list", Toast.LENGTH_LONG).show();
     }
+
     private void scheduleNotification(long triggerTime, String message) {
         Intent intent = new Intent(this, MyReceiver.class);
         intent.putExtra("key", message);

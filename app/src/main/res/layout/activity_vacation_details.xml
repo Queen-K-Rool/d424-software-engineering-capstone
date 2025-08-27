@@ -23,6 +23,13 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <Button
+                android:id="@+id/btnLodging"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lodging Options"
+                android:layout_marginTop="12dp" />
+
             <EditText
                 android:id="@+id/titletext"
                 android:layout_width="match_parent"
@@ -53,6 +60,7 @@
 
         </LinearLayout>
     </ScrollView>
+
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/excursionrecyclerview"

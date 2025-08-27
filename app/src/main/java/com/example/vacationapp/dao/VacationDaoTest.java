@@ -41,8 +41,8 @@ public class VacationDaoTest {
 
     @Test
     public void insertAndSearch() {
-        dao.insert(new Vacation(0, "Beach Break", "DoubleTree", "9/01/25", "9/05/25"));
-        dao.insert(new Vacation(0, "Mountain Retreat", "Alpine Inn", "10/01/25", "10/07/25"));
+        dao.insert(new Vacation(0, "Beach Break", "DoubleTree", "9/01/25", "9/05/25", "Coastal"));
+        dao.insert(new Vacation(0, "Mountain Retreat", "Alpine Inn", "10/01/25", "10/07/25", "Mountain"));
         List<Vacation> all = dao.getAllVacations();
         assertFalse(all.isEmpty());
 

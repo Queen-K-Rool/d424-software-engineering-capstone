@@ -12,12 +12,17 @@ public class Vacation {
     private String startDate;
     private String endDate;
 
-    public Vacation(int vacationID, String vacationName, String hotel, String startDate, String endDate) {
+    // adding for regional query recommendation
+    private String region;
+
+
+    public Vacation(int vacationID, String vacationName, String hotel, String startDate, String endDate, String region) {
         this.vacationID = vacationID;
         this.vacationName = vacationName;
         this.hotel = hotel;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.region = region;
     }
 
     public int getVacationID() {
@@ -44,7 +49,7 @@ public class Vacation {
         this.hotel = hotel;
     }
 
-    public String getStartDate(){
+    public String getStartDate() {
         return startDate;
     }
 
@@ -52,12 +57,20 @@ public class Vacation {
         this.startDate = startDate;
     }
 
-    public String getEndDate(){
+    public String getEndDate() {
         return endDate;
     }
 
     public void setEndDate(String endDate) {
         this.endDate = endDate;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
     }
 }
 

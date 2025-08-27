@@ -38,11 +38,11 @@ public class VacationList extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_list);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+      //  ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        //    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+         //   v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+         //   return insets;
+        //}); removed - interfering with layout formatting
 
         FloatingActionButton fab = findViewById(R.id.floatingActionButton4);
         fab.setOnClickListener(new View.OnClickListener() {
@@ -135,9 +135,9 @@ public class VacationList extends BaseActivity {
             return true;
         } else if (id == R.id.sample) {
             vacationRepository = new VacationRepository(getApplication());
-            Vacation v = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25");
+            Vacation v = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25", "Coastal");
             vacationRepository.insert(v);
-            v = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25");
+            v = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25", "Urban");
             vacationRepository.insert(v);
             Excursion e = new Excursion(0, "Kayaking", "8/12/2025", 1, "Bring swimsuit");
             vacationRepository.insert(e);

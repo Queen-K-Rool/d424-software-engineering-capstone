@@ -25,9 +25,15 @@
         <activity
             android:name=".UI.VacationList"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize|stateHidden"
             android:label="Vacation List"
-            android:parentActivityName=".UI.MainActivity" />
+            android:parentActivityName=".UI.MainActivity"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".UI.LodgingListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".UI.TransportListActivity"
+            android:exported="false" />
         <activity
             android:name=".UI.MainActivity"
             android:exported="true"
