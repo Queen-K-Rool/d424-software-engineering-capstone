@@ -14,4 +14,7 @@ public interface TransportDao {
     @Insert long insert(Transport t);
     @Update void update(Transport t);
     @Delete void delete(Transport t);
+
+    @Query("SELECT * FROM transport WHERE id=:id LIMIT 1")
+    Transport getById(long id);
 }

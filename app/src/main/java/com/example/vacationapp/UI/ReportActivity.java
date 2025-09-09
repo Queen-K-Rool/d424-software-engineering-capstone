@@ -32,6 +32,7 @@ public class ReportActivity extends BaseActivity {
         VacationDao vDao = db.vacationDao();
         ExcursionDao eDao = db.excursionDao();
 
+
         ReportDataSource ds = new LocalReportDataSource(vDao, eDao);
         ReportAdapter adapter = new ReportAdapter();
         rv.setLayoutManager(new LinearLayoutManager(this));

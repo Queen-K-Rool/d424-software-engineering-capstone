@@ -14,5 +14,8 @@ public interface LodgingDao {
     @Insert long insert(Lodging l);
     @Update void update(Lodging l);
     @Delete void delete(Lodging l);
+
+    @Query("SELECT * FROM lodgings WHERE id=:id LIMIT 1")
+    Lodging getById(long id);
 }
 

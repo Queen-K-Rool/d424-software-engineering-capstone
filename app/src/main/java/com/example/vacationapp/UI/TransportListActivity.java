@@ -1,6 +1,10 @@
 package com.example.vacationapp.UI;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -9,24 +13,51 @@ import com.example.vacationapp.R;
 import com.example.vacationapp.database.VacationRepository;
 import com.example.vacationapp.entities.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TransportListActivity extends AppCompatActivity {
     private VacationRepository repo;
     private RecyclerView rv;
-    private long vacationId;
+    private TransportAdapter adapter;
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    private long vacationId = -1L;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transport_list);
+        setTitle("Transport Options");
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
+        if (vacationId <= 0) {
+            // adding missing id fallback
+            Toast.makeText(this, "Missing vacation ID", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         repo = new VacationRepository(getApplication());
 
-        rv = findViewById(R.id.rvTransport);
+        RecyclerView rv = findViewById(R.id.rvTransport);
         rv.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new TransportAdapter(this, transport -> {
+            Intent i = new Intent(this, TransportEditActivity.class);
+            i.putExtra("vacationId", vacationId);
+            i.putExtra("transportId", transport.id);
+            startActivity(i);
+        });
+        rv.setAdapter(adapter);
 
-        List<Transport> data = repo.transportFor(vacationId);
-        // adapter.submit(data); need to set adapter and display travel
+        findViewById(R.id.fabAddTransport).setOnClickListener(v -> {
+            Intent i = new Intent(this, TransportEditActivity.class);
+            i.putExtra("vacationId", vacationId);
+            startActivity(i);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        repo.transportForAsync(vacationId, list -> adapter.submit(list == null ? new ArrayList<>() : list));
     }
 }

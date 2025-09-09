@@ -12,6 +12,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -80,7 +81,11 @@ public class VacationDetails extends BaseActivity {
         }
         return true;
     }
-
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong("vacationId", currentVacationId);
+    }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,7 +99,13 @@ public class VacationDetails extends BaseActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
+        if (savedInstanceState != null) {
+            long restored = savedInstanceState.getLong("vacationId", -1L);
+            if (restored > 0) {
+                currentVacationId = restored;
+                vacationID = (int) restored;
+            }
+        }
         editName = findViewById(R.id.titletext);
         editHotel = findViewById(R.id.hoteltext);
         editStartDate = findViewById(R.id.starttext);
@@ -102,13 +113,27 @@ public class VacationDetails extends BaseActivity {
         RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
 
-
         vacationRepository = new VacationRepository(getApplication());
 
-
         Intent intent = getIntent();
-        vacationID = intent.getIntExtra("vacationID",
-                intent.getIntExtra("id", -1)); // fallback
+        currentVacationId = intent.getLongExtra("vacationId", -1L);
+
+        // creating fallback logic for misaligned keys
+        if (currentVacationId <= 0) {
+            long fallbackLong = intent.getLongExtra("vacationID", -1L);
+            if (fallbackLong > 0) currentVacationId = fallbackLong;
+        }
+        if (currentVacationId <= 0) {
+            int fallbackInt = intent.getIntExtra("vacationID", -1);
+            if (fallbackInt > 0) currentVacationId = fallbackInt;
+        }
+        if (currentVacationId <= 0) {
+            int legacyId = intent.getIntExtra("id", -1);
+            if (legacyId > 0) currentVacationId = legacyId;
+        }
+        // also adding int mirror as additional fallback
+        vacationID = (currentVacationId > 0) ? (int) currentVacationId : -1;
+
         name = intent.getStringExtra("vacationName");
         if (name == null) name = intent.getStringExtra("name");
         hotel = intent.getStringExtra("hotel");
@@ -158,6 +183,8 @@ public class VacationDetails extends BaseActivity {
         fab.setOnClickListener(v -> {
             Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
             add.putExtra(ExcursionDetails.Keys.VACATION_ID, vacationID);
+            // adding for key deviation - may remove if it causes issues
+            add.putExtra("vacationId", currentVacationId);
             add.putExtra(ExcursionDetails.Keys.START_DATE, editStartDate.getText().toString());
             add.putExtra(ExcursionDetails.Keys.END_DATE, editEndDate.getText().toString());
             startActivity(add);
@@ -165,12 +192,13 @@ public class VacationDetails extends BaseActivity {
         Button btnLodging = findViewById(R.id.btnLodging);
         if (btnLodging != null) {
             btnLodging.setOnClickListener(v -> {
-                if (currentVacationId <= 0) {
-                    Toast.makeText(this, "No vacation selected yet.", Toast.LENGTH_SHORT).show();
+                long idForNav = (currentVacationId > 0) ? currentVacationId : vacationID;
+                if (idForNav <= 0) {
+                    Toast.makeText(this, "Please save the vacation first.", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 Intent i = new Intent(VacationDetails.this, LodgingListActivity.class);
-                i.putExtra("vacationId", currentVacationId);
+                i.putExtra("vacationId", idForNav);
                 startActivity(i);
             });
         } else {
@@ -230,17 +258,20 @@ public class VacationDetails extends BaseActivity {
                     region
             );
 
-            if (vacationID == -1) {
-                List<Vacation> all = vacationRepository.getmAllVacations();
-                vacationID = (all.size() == 0) ? 1 : all.get(all.size() - 1).getVacationID() + 1;
-                vacation.setVacationID(vacationID);
-                vacationRepository.insert(vacation);
+            if (vacationID <= 0) {
+                vacationRepository.insertVacationReturningIdAsync(vacation, newId -> {
+                    currentVacationId = newId;
+                    vacationID = newId.intValue();
+                    Toast.makeText(this, "Vacation saved", Toast.LENGTH_SHORT).show();
+                    // finish();
+                });
             } else {
-                vacationRepository.update(vacation);
+                vacationRepository.updateVacationAsync(vacation, () -> {
+                    currentVacationId = vacationID;
+                    Toast.makeText(this, "Vacation updated", Toast.LENGTH_SHORT).show();
+                    // finish();
+                });
             }
-
-            Toast.makeText(this, "Vacation saved", Toast.LENGTH_SHORT).show();
-            finish();
             return true;
         }
 

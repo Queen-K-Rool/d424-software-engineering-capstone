@@ -9,7 +9,7 @@ import java.util.*;
 @Dao
 public interface VacationDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    void insert(Vacation vacation);
+    long insert(Vacation vacation);
 
     @Update
     void update(Vacation vacation);

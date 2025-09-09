@@ -1,6 +1,9 @@
 package com.example.vacationapp.UI;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -9,24 +12,47 @@ import com.example.vacationapp.R;
 import com.example.vacationapp.database.VacationRepository;
 import com.example.vacationapp.entities.Lodging;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class LodgingListActivity extends AppCompatActivity {
     private VacationRepository repo;
-    private RecyclerView rv;
+    private LodgingAdapter adapter;
     private long vacationId;
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
         setContentView(R.layout.activity_lodging_list);
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
-        repo = new VacationRepository(getApplication());
+        if (vacationId <= 0) {
+            finish();
+            return;
+        }
 
-        rv = findViewById(R.id.rvLodgings);
+        repo = new VacationRepository(getApplication());
+        RecyclerView rv = findViewById(R.id.rvLodgings);
         rv.setLayoutManager(new LinearLayoutManager(this));
-        // TODO: set adapter and display lodgings
-        List<Lodging> data = repo.lodgingsFor(vacationId);
-        // adapter.submit(data); need to set adapter and display travel
+        adapter = new LodgingAdapter(this, l -> {
+
+            Intent i = new Intent(this, LodgingEditActivity.class);
+            i.putExtra("vacationId", vacationId);
+            i.putExtra("lodgingId", l.id);
+            startActivity(i);
+        });
+        rv.setAdapter(adapter);
+
+        findViewById(R.id.fabAddLodging).setOnClickListener(v -> {
+            Intent i = new Intent(this, LodgingEditActivity.class);
+            i.putExtra("vacationId", vacationId);
+            startActivity(i);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        repo.lodgingsForAsync(vacationId, adapter::submit);
     }
 }

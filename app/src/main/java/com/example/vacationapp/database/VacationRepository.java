@@ -38,12 +38,11 @@ public class VacationRepository {
         profileDao = db.profileDao();
     }
 
-    // might need to replace Consumer with Callback
-    // verifying first, if needed will add public interface Callback<T> { void accept(T value); }
-    public void insertVacationAsync(Vacation v, Runnable onDone) {
+    // Vacation async
+    public void insertVacationReturningIdAsync(Vacation v, Callback<Long> cb) {
         io.execute(() -> {
-            mVacationDao.insert(v);
-            if (onDone != null) main.post(onDone);
+            long id = mVacationDao.insert(v);      // Room returns row id
+            main.post(() -> { if (cb != null) cb.accept(id); });
         });
     }
 
@@ -85,6 +84,39 @@ public class VacationRepository {
             List<Vacation> res = mVacationDao.search(q);
             main.post(() -> cb.accept(res));
         });
+    }
+    // lodging async
+    public void lodgingsForAsync(long vacationId, Callback<List<Lodging>> cb) {
+        io.execute(() -> main.post(() -> cb.accept(lodgingDao.forVacation(vacationId))));
+    }
+    public void lodgingByIdAsync(long id, Callback<Lodging> cb) {
+        io.execute(() -> main.post(() -> cb.accept(lodgingDao.getById(id))));
+    }
+    public void insertLodgingAsync(Lodging l, Callback<Long> cb) {
+        io.execute(() -> { long id = lodgingDao.insert(l); main.post(() -> { if (cb!=null) cb.accept(id); }); });
+    }
+    public void updateLodgingAsync(Lodging l, Runnable onDone) {
+        io.execute(() -> { lodgingDao.update(l); if (onDone!=null) main.post(onDone); });
+    }
+    public void deleteLodgingAsync(Lodging l, Runnable onDone) {
+        io.execute(() -> { lodgingDao.delete(l); if (onDone!=null) main.post(onDone); });
+    }
+
+    // transport async
+    public void transportForAsync(long vacationId, Callback<List<Transport>> cb) {
+        io.execute(() -> main.post(() -> cb.accept(transportDao.forVacation(vacationId))));
+    }
+    public void transportByIdAsync(long id, Callback<Transport> cb) {
+        io.execute(() -> main.post(() -> cb.accept(transportDao.getById(id))));
+    }
+    public void insertTransportAsync(Transport t, Callback<Long> cb) {
+        io.execute(() -> { long id = transportDao.insert(t); main.post(() -> { if (cb!=null) cb.accept(id); }); });
+    }
+    public void updateTransportAsync(Transport t, Runnable onDone) {
+        io.execute(() -> { transportDao.update(t); if (onDone!=null) main.post(onDone); });
+    }
+    public void deleteTransportAsync(Transport t, Runnable onDone) {
+        io.execute(() -> { transportDao.delete(t); if (onDone!=null) main.post(onDone); });
     }
 
     // loading crud
