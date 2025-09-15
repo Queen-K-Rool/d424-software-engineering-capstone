@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.vacationapp.R;
 import com.example.vacationapp.database.VacationRepository;
 import com.example.vacationapp.entities.Excursion;
+import com.example.vacationapp.entities.Transport;
 import com.example.vacationapp.entities.Vacation;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -60,6 +61,9 @@ public class VacationDetails extends BaseActivity {
     Vacation currentVacation;
     int numExcursions;
     private long currentVacationId = -1L;
+    private RecyclerView excursionRv;
+    private ExcursionAdapter excursionAdapter;
+    // private final List<Excursion> filteredExcursions = new ArrayList<>(); removing for redundancy
 
     private boolean validateVacation(String name, String hotel, String start, String end) {
         if (name == null || name.trim().isEmpty()) {
@@ -81,16 +85,32 @@ public class VacationDetails extends BaseActivity {
         }
         return true;
     }
+
+    private void refreshExcursions() {
+        if (vacationID <= 0) {
+            excursionAdapter.setmExcursions(new ArrayList<>());
+            return;
+        }
+
+        vacationRepository.excursionsForVacationAsync(vacationID, list -> {
+            if (list == null) list = new ArrayList<>();
+            excursionAdapter.setmExcursions(list);
+        });
+    }
+
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong("vacationId", currentVacationId);
     }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_details);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true); // QOL accessibility feature - pending
+        vacationRepository = new VacationRepository(getApplication());
 
         currentVacationId = getIntent().getLongExtra("vacationId", -1L);
 
@@ -110,13 +130,19 @@ public class VacationDetails extends BaseActivity {
         editHotel = findViewById(R.id.hoteltext);
         editStartDate = findViewById(R.id.starttext);
         editEndDate = findViewById(R.id.endtext);
-        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
+
+        excursionRv = findViewById(R.id.excursionrecyclerview);
+        excursionAdapter = new ExcursionAdapter(this);
+        excursionRv.setAdapter(excursionAdapter);
+        excursionRv.setLayoutManager(new LinearLayoutManager(this));
+
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
 
-        vacationRepository = new VacationRepository(getApplication());
+
 
         Intent intent = getIntent();
         currentVacationId = intent.getLongExtra("vacationId", -1L);
+
 
         // creating fallback logic for misaligned keys
         if (currentVacationId <= 0) {
@@ -166,19 +192,8 @@ public class VacationDetails extends BaseActivity {
                     c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
             ).show();
         });
-
-
-        List<Excursion> filteredExcursions = new ArrayList<>();
-        List<Excursion> all = vacationRepository.getmAllExcursions();
-        if (all != null) {
-            for (Excursion e : all) {
-                if (e.getVacationID() == vacationID) filteredExcursions.add(e);
-            }
-        }
-        ExcursionAdapter adapter = new ExcursionAdapter(this);
-        recyclerView.setAdapter(adapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter.setmExcursions(filteredExcursions);
+        
+        vacationRepository.excursionsForVacationAsync(vacationID, excursionAdapter::setmExcursions);
 
         fab.setOnClickListener(v -> {
             Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
@@ -202,10 +217,25 @@ public class VacationDetails extends BaseActivity {
                 startActivity(i);
             });
         } else {
-            // If you see this, you're inflating a different layout than you think
+            // testing for inflation
             Toast.makeText(this, "Lodging button not found in layout.", Toast.LENGTH_SHORT).show();
         }
-
+        Button btnTransport = findViewById(R.id.btnTransport);
+        if (btnTransport != null) {
+            btnTransport.setOnClickListener(v -> {
+                long idForNav = (currentVacationId > 0) ? currentVacationId : vacationID;
+                if (idForNav <= 0) {
+                    Toast.makeText(this, "Please save the vacation first.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent i = new Intent(VacationDetails.this, TransportListActivity.class);
+                i.putExtra("vacationId", idForNav);
+                startActivity(i);
+            });
+        } else {
+            // testing this button for inflation in wrong area
+            Toast.makeText(this, "Transport button not found in layout.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -216,7 +246,6 @@ public class VacationDetails extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        // QOL fix - may remove - see above if giving errors
         if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
@@ -366,21 +395,27 @@ public class VacationDetails extends BaseActivity {
 
     @Override
     protected void onResume() {
-// attempting to resolve issue with vacation fields clearing
         super.onResume();
-        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
-        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
-        recyclerView.setAdapter(excursionAdapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        List<Excursion> filteredExcursions = new ArrayList<>();
+        refreshExcursions();
 
-        for (Excursion e : vacationRepository.getmAllExcursions()) {
-            if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+        // fixes additional clearing field issue
+        long idForLoad = (currentVacationId > 0) ? currentVacationId : vacationID;
+        if (idForLoad > 0) {
+            vacationRepository.vacationByIdAsync((int) idForLoad, v -> {
+                if (v != null) {
+                    editName.setText(v.getVacationName());
+                    editHotel.setText(v.getHotel());
+                    editStartDate.setText(v.getStartDate());
+                    editEndDate.setText(v.getEndDate());
+                }
+            });
         }
-        excursionAdapter.setmExcursions(filteredExcursions);
-
-        Toast.makeText(VacationDetails.this, "refresh list", Toast.LENGTH_LONG).show();
     }
+
+    private static boolean isEmpty(EditText et) {
+        return et.getText() == null || et.getText().toString().trim().isEmpty();
+    }
+
 
     private void scheduleNotification(long triggerTime, String message) {
         Intent intent = new Intent(this, MyReceiver.class);

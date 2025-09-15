@@ -87,13 +87,23 @@ public class VacationRepository {
     }
     // lodging async
     public void lodgingsForAsync(long vacationId, Callback<List<Lodging>> cb) {
-        io.execute(() -> main.post(() -> cb.accept(lodgingDao.forVacation(vacationId))));
+        io.execute(() -> {
+            List<Lodging> res = lodgingDao.forVacation(vacationId);
+            main.post(() -> cb.accept(res));
+        });
     }
     public void lodgingByIdAsync(long id, Callback<Lodging> cb) {
-        io.execute(() -> main.post(() -> cb.accept(lodgingDao.getById(id))));
+        io.execute(() -> {
+            Lodging l = lodgingDao.getById(id);
+            main.post(() -> cb.accept(l));
+        });
     }
     public void insertLodgingAsync(Lodging l, Callback<Long> cb) {
-        io.execute(() -> { long id = lodgingDao.insert(l); main.post(() -> { if (cb!=null) cb.accept(id); }); });
+        io.execute(() -> {
+            long id = lodgingDao.insert(l); main.post(() -> { if (cb!=null) cb.accept(id); }); });
+     //       List<Lodging> res = lodgingDao.forVacation(vacationId);
+     //       main.post(() -> cb.accept(id));
+     //   });  verifying if necessary to add to all dao calls
     }
     public void updateLodgingAsync(Lodging l, Runnable onDone) {
         io.execute(() -> { lodgingDao.update(l); if (onDone!=null) main.post(onDone); });
@@ -104,10 +114,16 @@ public class VacationRepository {
 
     // transport async
     public void transportForAsync(long vacationId, Callback<List<Transport>> cb) {
-        io.execute(() -> main.post(() -> cb.accept(transportDao.forVacation(vacationId))));
+        io.execute(() -> {
+            List<Transport> res = transportDao.forVacation(vacationId);
+            main.post(() -> cb.accept(res));
+        });
     }
     public void transportByIdAsync(long id, Callback<Transport> cb) {
-        io.execute(() -> main.post(() -> cb.accept(transportDao.getById(id))));
+        io.execute(() -> {
+            Transport t = transportDao.getById(id);
+            main.post(() -> cb.accept(t));
+        });
     }
     public void insertTransportAsync(Transport t, Callback<Long> cb) {
         io.execute(() -> { long id = transportDao.insert(t); main.post(() -> { if (cb!=null) cb.accept(id); }); });
@@ -118,6 +134,21 @@ public class VacationRepository {
     public void deleteTransportAsync(Transport t, Runnable onDone) {
         io.execute(() -> { transportDao.delete(t); if (onDone!=null) main.post(onDone); });
     }
+    // adding async for clearing field issues
+    public void excursionsForVacationAsync(int vacationId, com.example.vacationapp.util.Callback<List<Excursion>> cb) {
+        io.execute(() -> {
+            List<Excursion> res = mExcursionDao.forVacation(vacationId);
+            main.post(() -> cb.accept(res));
+        });
+    }
+
+    public void vacationByIdAsync(int id, com.example.vacationapp.util.Callback<Vacation> cb) {
+        io.execute(() -> {
+            Vacation v = mVacationDao.getById(id);
+            main.post(() -> cb.accept(v));
+        });
+    }
+
 
     // loading crud
     public void insertLodging(Lodging l) { io.execute(() -> lodgingDao.insert(l)); }

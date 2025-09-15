@@ -27,7 +27,7 @@ public class TransportListActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transport_list);
-        setTitle("Transport Options");
+        // setTitle("Transport Options"); created label in manifest
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
         if (vacationId <= 0) {

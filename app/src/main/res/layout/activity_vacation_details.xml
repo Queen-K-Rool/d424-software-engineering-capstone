@@ -29,6 +29,12 @@
                 android:layout_height="wrap_content"
                 android:text="Lodging Options"
                 android:layout_marginTop="12dp" />
+            <Button
+                android:id="@+id/btnTransport"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Transport Options"
+                android:layout_marginTop="12dp" />
 
             <EditText
                 android:id="@+id/titletext"

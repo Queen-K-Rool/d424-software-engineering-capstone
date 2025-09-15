@@ -26,5 +26,7 @@ public interface VacationDao {
 // creating a region section for recommended query
     @Query("SELECT * FROM VACATIONS WHERE (:preferredRegion IS NULL OR region = :preferredRegion) ORDER BY CASE WHEN region = :preferredRegion THEN 0 ELSE 1 END, vacationID ASC")
     List<Vacation> recommendByRegion(String preferredRegion);
+    @Query("SELECT * FROM vacations WHERE vacationID = :id LIMIT 1")
+    Vacation getById(int id);
 }
 

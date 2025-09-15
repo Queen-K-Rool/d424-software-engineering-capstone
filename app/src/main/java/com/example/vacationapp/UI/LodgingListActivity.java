@@ -24,6 +24,7 @@ public class LodgingListActivity extends AppCompatActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_lodging_list);
+        //setTitle("Lodging Options"); created label in manifest
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
         if (vacationId <= 0) {
