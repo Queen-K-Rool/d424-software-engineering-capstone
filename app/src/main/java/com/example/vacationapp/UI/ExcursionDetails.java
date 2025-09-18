@@ -97,8 +97,7 @@ public class ExcursionDetails extends BaseActivity {
                     editName.setText(e.getExcursionName());
                      editDate.setText(e.getExcursionDate());
                      editNote.setText(e.getNote());
-                     // adding note feature per video
-                  //   editDate.setText(e.getExcursionDate()); duplicate?
+                     // note feature
                     break;
                 }
             }
@@ -131,7 +130,6 @@ public class ExcursionDetails extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        // QOL fixed - if giving errors check above and vacation details sections
         if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
@@ -156,7 +154,7 @@ public class ExcursionDetails extends BaseActivity {
             return true;
         }
 
-        // date validation - addressing issue in previous version
+        // date validation
         sdf.setLenient(false);
         Date excursionDate;
         try {

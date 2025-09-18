@@ -11,7 +11,6 @@ public class UserProfile {
     public String name;
     @NonNull
     public String email;
-    // including region and mode for QOL - pending functionality test
     public String preferredRegion;
     public String preferredMode;
     public boolean prefersAllInclusive;
