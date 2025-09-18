@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.junit)
     testImplementation(libs.junit)
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 // Room components

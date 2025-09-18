@@ -2,8 +2,10 @@ package com.example.vacationapp.UI;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,7 +29,10 @@ public class TransportListActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transport_list);
-        // setTitle("Transport Options"); created label in manifest
+        // setTitle("Transport Options"); created label in manifest - no longer need
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
         if (vacationId <= 0) {
@@ -53,6 +58,16 @@ public class TransportListActivity extends AppCompatActivity {
             i.putExtra("vacationId", vacationId);
             startActivity(i);
         });
+    }
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            // fixing field clearing issue
+            getOnBackPressedDispatcher().onBackPressed();
+            // might just use finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

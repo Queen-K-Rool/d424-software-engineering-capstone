@@ -82,7 +82,7 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
 
     // else{
        //     holder.vacationItemView.setText("No vacation name");
-       // } Throwing errors ^ - removing for debugging
+       // } throwing errors ^ - removing for debugging
 
 
     @Override

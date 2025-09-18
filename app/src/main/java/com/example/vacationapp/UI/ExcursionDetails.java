@@ -32,8 +32,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class ExcursionDetails extends BaseActivity {
-
-// com.example.vacationapp.util.Keys.java
 // using final Keys to avoid keyword deviation
     public final class Keys {
         private Keys() {}
@@ -78,7 +76,7 @@ public class ExcursionDetails extends BaseActivity {
             v.setPadding(s.left, s.top, s.right, s.bottom);
             return insets;
         });
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // QOL improvement - pending
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         editName = findViewById(R.id.excursionName);
         editDate = findViewById(R.id.excursionDate);
@@ -98,14 +96,14 @@ public class ExcursionDetails extends BaseActivity {
                 if (e.getExcursionID() == excursionID) {
                     editName.setText(e.getExcursionName());
                      editDate.setText(e.getExcursionDate());
-                     editNote.setText(e.getNote()); // adding note feature per video
+                     editNote.setText(e.getNote());
+                     // adding note feature per video
                   //   editDate.setText(e.getExcursionDate()); duplicate?
                     break;
                 }
             }
         }
 
-        // DatePicker - correcting corresponding errors
         editDate.setFocusable(false);
         editDate.setClickable(true);
         editDate.setOnClickListener(v -> {
@@ -133,7 +131,7 @@ public class ExcursionDetails extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        // QOL fixed - if giving errors see above and vacation details sections
+        // QOL fixed - if giving errors check above and vacation details sections
         if (item.getItemId() == android.R.id.home) {
             finish();
             return true;

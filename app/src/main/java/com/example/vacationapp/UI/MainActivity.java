@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.vacationapp.R;
+import com.example.vacationapp.database.VacationRepository;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -26,6 +27,13 @@ public class MainActivity extends AppCompatActivity {
             return insets;
 
         });
+        // creating associated method in VacationRepository
+        VacationRepository repo = new VacationRepository(getApplication());
+        if (repo.getCurrentUserId() <= 0) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
 
         Button button=findViewById(R.id.button);
         button.setOnClickListener(new View.OnClickListener(){

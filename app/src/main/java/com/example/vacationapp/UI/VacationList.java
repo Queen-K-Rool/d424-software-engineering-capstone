@@ -38,11 +38,6 @@ public class VacationList extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_list);
-      //  ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-        //    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-         //   v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-         //   return insets;
-        //}); removed - interfering with layout formatting
 
         FloatingActionButton fab = findViewById(R.id.floatingActionButton4);
         fab.setOnClickListener(new View.OnClickListener() {
@@ -64,10 +59,7 @@ public class VacationList extends BaseActivity {
 
         vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
 
-        //System.out.println(getIntent().getStringExtra("test")); kept just in case ?
-
-        // filtered search set up
-
+        // filtered search
         EditText searchInput = findViewById(R.id.searchInput);
         if (searchInput != null) {
             searchInput.addTextChangedListener(new TextWatcher() {
@@ -82,7 +74,7 @@ public class VacationList extends BaseActivity {
                             vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
                         }
                     };
-                    debounceHandler.postDelayed(pendingSearch, 250); // 250ms debounce
+                    debounceHandler.postDelayed(pendingSearch, 250);
                 }
 
                 @Override
@@ -120,10 +112,6 @@ public class VacationList extends BaseActivity {
                 ? vacationRepository.getmAllVacations()
                 : vacationRepository.searchVacations(q);
         vacationAdapter.setVacations(list);
-        // removed vacationAdapter.setVacations(allVacations) because it was overriding the list
-        // verify that there isn't unexpected interaction between variables ^ *****
-
-        //Toast.makeText(VacationDetails.this,"refresh list",Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -145,7 +133,7 @@ public class VacationList extends BaseActivity {
             vacationRepository.insert(e);
             Toast.makeText(this, "Sample data inserted", Toast.LENGTH_SHORT).show();
 
-            // refresh - possibly causing the crash
+            // refresh
             List<Vacation> list = (searchInput != null && searchInput.getText() != null
                     && !searchInput.getText().toString().isEmpty()) ? vacationRepository.searchVacations(searchInput.getText().toString())
                     : vacationRepository.getmAllVacations();

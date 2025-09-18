@@ -43,7 +43,7 @@ public class TransportEditActivity extends AppCompatActivity {
         etDepart = findViewById(R.id.etDepart);
         etReturn = findViewById(R.id.etReturn);
 
-        // Date pickers
+        // date pickers
         etDepart.setOnClickListener(v -> showPicker(etDepart));
         etReturn.setOnClickListener(v -> showPicker(etReturn));
 

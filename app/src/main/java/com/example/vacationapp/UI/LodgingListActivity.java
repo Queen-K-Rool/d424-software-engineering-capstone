@@ -2,8 +2,10 @@ package com.example.vacationapp.UI;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,6 +27,9 @@ public class LodgingListActivity extends AppCompatActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_lodging_list);
         //setTitle("Lodging Options"); created label in manifest
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         vacationId = getIntent().getLongExtra("vacationId", -1L);
         if (vacationId <= 0) {
@@ -49,6 +54,16 @@ public class LodgingListActivity extends AppCompatActivity {
             i.putExtra("vacationId", vacationId);
             startActivity(i);
         });
+    }
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            // fixing field clearing issue
+            getOnBackPressedDispatcher().onBackPressed();
+            // may just use finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

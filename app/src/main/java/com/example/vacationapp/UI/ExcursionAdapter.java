@@ -1,4 +1,4 @@
-package com.example.vacationapp.UI;// package com.example.vacationapp.UI;  // <-- keep your existing package line
+package com.example.vacationapp.UI;
 
 import android.content.Context;
 import android.content.Intent;
