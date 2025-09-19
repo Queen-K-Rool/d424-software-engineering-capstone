@@ -3,7 +3,10 @@ package com.example.vacationapp.UI;
 import static com.example.vacationapp.UI.ExcursionDetails.Keys.END_DATE;
 import static com.example.vacationapp.UI.ExcursionDetails.Keys.START_DATE;
 
+import android.app.AlarmManager;
 import android.app.DatePickerDialog;
+import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -242,5 +245,12 @@ public class ExcursionDetails extends BaseActivity {
 
 
     private void scheduleNotification(long triggerAtMillis, String message) {
+        Intent intent = new Intent(this, MyReceiver.class);
+        intent.putExtra("key", message);
+        PendingIntent sender = PendingIntent.getBroadcast(
+                this, new java.util.Random().nextInt(), intent, PendingIntent.FLAG_IMMUTABLE
+        );
+        AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, sender);
 
     }}

@@ -37,7 +37,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
-//Added to appease Kotlin syntax
+// added for kotlin syntax
 val roomVersion: String by project
 dependencies {
 
@@ -51,7 +51,7 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-// Room components
+// room components
     //implementation("androidx.room:room-runtime:$rootProject.roomVersion")
     //annotationProcessor("androidx.room:room-compiler:$rootProject.roomVersion")
     //androidTestImplementation("androidx.room:room-testing:$rootProject.roomVersion")

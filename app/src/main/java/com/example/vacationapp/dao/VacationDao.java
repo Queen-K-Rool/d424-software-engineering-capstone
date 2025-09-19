@@ -28,5 +28,6 @@ public interface VacationDao {
     List<Vacation> recommendByRegion(String preferredRegion);
     @Query("SELECT * FROM vacations WHERE vacationID = :id LIMIT 1")
     Vacation getById(int id);
+
 }
 

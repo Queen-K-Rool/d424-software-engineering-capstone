@@ -29,6 +29,12 @@ public class MainActivity extends AppCompatActivity {
         });
         // creating associated method in VacationRepository
         VacationRepository repo = new VacationRepository(getApplication());
+        repo.currentUserAsync(p -> {
+            if (p == null) {
+                startActivity(new Intent(this, LoginActivity.class));
+                finish();
+            }
+        });
         if (repo.getCurrentUserId() <= 0) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();

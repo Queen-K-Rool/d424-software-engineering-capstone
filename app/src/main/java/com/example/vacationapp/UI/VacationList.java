@@ -2,6 +2,7 @@ package com.example.vacationapp.UI;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Menu;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 import android.os.Handler;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -31,7 +33,7 @@ public class VacationList extends BaseActivity {
     private VacationAdapter vacationAdapter;
     private RecyclerView recyclerView;
     private EditText searchInput;
-    private final Handler debounceHandler = new Handler();
+    private final Handler debounceHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
 
     @Override
@@ -40,33 +42,39 @@ public class VacationList extends BaseActivity {
         setContentView(R.layout.activity_vacation_list);
 
         FloatingActionButton fab = findViewById(R.id.floatingActionButton4);
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(VacationList.this, VacationDetails.class);
-                startActivity(intent);
-            }
+        fab.setOnClickListener(view -> {
+            Intent intent = new Intent(VacationList.this, VacationDetails.class);
+            startActivity(intent);
         });
+
         RecyclerView recyclerView = findViewById(R.id.recyclerview);
         searchInput = findViewById(R.id.searchInput);
+
         vacationRepository = new VacationRepository(getApplication());
-        List<Vacation> allVacations = vacationRepository.getmAllVacations();
         vacationAdapter = new VacationAdapter(this);
         recyclerView.setAdapter(vacationAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        vacationAdapter.setVacations(allVacations);
-
+        recyclerView.setHasFixedSize(true);
 
         vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
 
         // filtered search
         EditText searchInput = findViewById(R.id.searchInput);
+
         if (searchInput != null) {
             searchInput.addTextChangedListener(new TextWatcher() {
                 @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
                 public void afterTextChanged(Editable s) {
                     if (pendingSearch != null) debounceHandler.removeCallbacks(pendingSearch);
-                    final String q = s == null ? "" : s.toString();
+                    final String q = (s == null) ? "" : s.toString();
                     pendingSearch = () -> {
                         if (q.isEmpty()) {
                             vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
@@ -75,14 +83,6 @@ public class VacationList extends BaseActivity {
                         }
                     };
                     debounceHandler.postDelayed(pendingSearch, 250);
-                }
-
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-                }
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
                 }
             });
         }
@@ -97,21 +97,13 @@ public class VacationList extends BaseActivity {
 
     @Override
     protected void onResume() {
-
         super.onResume();
-        List<Vacation> allVacations = vacationRepository.getmAllVacations();
-        RecyclerView recyclerView = findViewById(R.id.recyclerview);
-        if (recyclerView.getAdapter() == null) {
-            vacationAdapter = new VacationAdapter(this);
-            recyclerView.setAdapter(vacationAdapter);
-            recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        }
-        EditText searchInput = findViewById(R.id.searchInput);
         String q = (searchInput != null && searchInput.getText() != null) ? searchInput.getText().toString() : "";
-        List<Vacation> list = q.isEmpty()
-                ? vacationRepository.getmAllVacations()
-                : vacationRepository.searchVacations(q);
-        vacationAdapter.setVacations(list);
+        if (q.isEmpty()) {
+            vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+        } else {
+            vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
+        }
     }
 
     @Override
@@ -121,24 +113,31 @@ public class VacationList extends BaseActivity {
         if (id == R.id.menu_report) {
             startActivity(new Intent(this, ReportActivity.class));
             return true;
-        } else if (id == R.id.sample) {
-            vacationRepository = new VacationRepository(getApplication());
-            Vacation v = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25", "Coastal");
-            vacationRepository.insert(v);
-            v = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25", "Urban");
-            vacationRepository.insert(v);
-            Excursion e = new Excursion(0, "Kayaking", "8/12/2025", 1, "Bring swimsuit");
-            vacationRepository.insert(e);
-            e = new Excursion(0, "Hiking", "10/25/2025", 1, "Wear comfy shoes");
-            vacationRepository.insert(e);
-            Toast.makeText(this, "Sample data inserted", Toast.LENGTH_SHORT).show();
 
-            // refresh
-            List<Vacation> list = (searchInput != null && searchInput.getText() != null
-                    && !searchInput.getText().toString().isEmpty()) ? vacationRepository.searchVacations(searchInput.getText().toString())
-                    : vacationRepository.getmAllVacations();
-            vacationAdapter.setVacations(list);
+        } else if (id == R.id.sample) {
+            Vacation v = new Vacation(0, "New Zealand", "DoubleTree", "8/12/25", "8/28/25", "Coastal");
+            vacationRepository.insertVacationReturningIdAsync(v, insertedId1 -> {
+                Vacation v2 = new Vacation(0, "Brazil", "Rio De Janeiro Hotel", "7/21/25", "8/4/25", "Urban");
+                vacationRepository.insertVacationReturningIdAsync(v2, insertedId2 -> {
+                    Excursion e1 = new Excursion(0, "Kayaking", "8/12/2025", 1, "Bring swimsuit");
+                    vacationRepository.insertExcursionAsync(e1, () -> {
+                        Excursion e2 = new Excursion(0, "Hiking", "10/25/2025", 1, "Wear comfy shoes");
+                        vacationRepository.insertExcursionAsync(e2, () -> {
+                            Toast.makeText(this, "Sample data inserted", Toast.LENGTH_SHORT).show();
+                            String q = (searchInput != null && searchInput.getText() != null)
+                                    ? searchInput.getText().toString()
+                                    : "";
+                            if (q.isEmpty()) {
+                                vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+                            } else {
+                                vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
+                            }
+                        });
+                    });
+                });
+            });
             return true;
+
         } else if (id == android.R.id.home) {
             finish();
             return true;

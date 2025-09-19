@@ -16,7 +16,8 @@ import android.os.Looper;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.concurrent.ExecutorService;
-
+import java.util.Collections;
+import java.util.concurrent.*;
 import java.util.concurrent.*;
 import java.util.*;
 
@@ -284,119 +285,131 @@ public class VacationRepository {
     }
 
     public List<Vacation> getmAllVacations() {
-        databaseExecutor.execute(() -> {
-            mAllVacations = mVacationDao.getAllVacations();
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            return databaseExecutor
+                    .submit(() -> mVacationDao.getAllVacations())
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "getmAllVacations failed", e);
+            return Collections.emptyList();
         }
-        return mAllVacations;
     }
 
     public void insert(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDao.insert(vacation);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mVacationDao.insert(vacation); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "insert Vacation failed", e);
         }
     }
 
     public void update(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDao.update(vacation);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mVacationDao.update(vacation); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "update Vacation failed", e);
         }
     }
 
     public void delete(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDao.delete(vacation);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mVacationDao.delete(vacation); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "delete Vacation failed", e);
         }
     }
 
     public List<Excursion> getmAllExcursions() {
-        databaseExecutor.execute(() -> {
-            mAllExcursions = mExcursionDao.getAllExcursions();
-        });
-
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            return databaseExecutor
+                    .submit(() -> mExcursionDao.getAllExcursions())
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "getmAllExcursions failed", e);
+            return Collections.emptyList();
         }
-        return mAllExcursions;
     }
 
     public List<Excursion> getAssociatedExcursions(int vacationID) {
-        databaseExecutor.execute(() -> {
-            mAllExcursions = mExcursionDao.getAssociatedExcursions(vacationID);
-        });
-
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            return databaseExecutor
+                    .submit(() -> mExcursionDao.getAssociatedExcursions(vacationID))
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "getAssociatedExcursions failed", e);
+            return Collections.emptyList();
         }
-        return mAllExcursions;
     }
 
     public void insert(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDao.insert(excursion);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mExcursionDao.insert(excursion); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "insert Excursion failed", e);
         }
     }
 
     public void update(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDao.update(excursion);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mExcursionDao.update(excursion); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "update Excursion failed", e);
         }
     }
 
     public void delete(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDao.delete(excursion);
-        });
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            databaseExecutor
+                    .submit(() -> { mExcursionDao.delete(excursion); return null; })
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "delete Excursion failed", e);
         }
     }
+
+    public void insertExcursionAsync(Excursion e, Runnable onDone) {
+        io.execute(() -> {
+            mExcursionDao.insert(e);
+            if (onDone != null) main.post(onDone);
+        });
+    }
+
+    public void updateExcursionAsync(Excursion e, Runnable onDone) {
+        io.execute(() -> {
+            mExcursionDao.update(e);
+            if (onDone != null) main.post(onDone);
+        });
+    }
+
+    public void deleteExcursionAsync(Excursion e, Runnable onDone) {
+        io.execute(() -> {
+            mExcursionDao.delete(e);
+            if (onDone != null) main.post(onDone);
+        });
+    }
+
 
     // adding search ability
     public List<Vacation> searchVacations(String raw) {
         final String q = "%" + (raw == null ? "" : raw.trim()) + "%";
-        databaseExecutor.execute(() -> {
-        });
         try {
-            Thread.sleep(300);
-        } catch (InterruptedException ignored) {
+            return databaseExecutor
+                    .submit(() -> mVacationDao.search(q))
+                    .get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException | ExecutionException | TimeoutException e) {
+            Log.e(TAG, "searchVacations failed", e);
+            return Collections.emptyList();
         }
-        return mVacationDao.search(q);
     }
 
 
