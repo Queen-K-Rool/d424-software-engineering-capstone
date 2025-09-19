@@ -13,9 +13,8 @@ import java.util.List;
 @Dao
 public interface ProfileDao {
     @Query("SELECT * FROM profiles LIMIT 1")
-    UserProfile getPrimary(); // you already had this
+    UserProfile getPrimary();
 
-    // ✅ Add these two:
     @Query("SELECT * FROM profiles WHERE email = :email LIMIT 1")
     UserProfile findByEmail(String email);
 

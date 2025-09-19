@@ -54,7 +54,7 @@ public class VacationRepository {
         lodgingDao = db.lodgingDao();
         transportDao = db.transportDao();
         profileDao = db.profileDao();
-        // adding a try/catch for adding security feature in user profile
+        // security feature in user profile
         SharedPreferences tmpPrefs;
         try {
             MasterKey mk = new MasterKey.Builder(application, MasterKey.DEFAULT_MASTER_KEY_ALIAS)
@@ -136,9 +136,6 @@ public class VacationRepository {
                 if (cb != null) cb.accept(id);
             });
         });
-        //       List<Lodging> res = lodgingDao.forVacation(vacationId);
-        //       main.post(() -> cb.accept(id));
-        //   });  verifying if necessary to add to all dao calls
     }
 
     public void updateLodgingAsync(Lodging l, Runnable onDone) {

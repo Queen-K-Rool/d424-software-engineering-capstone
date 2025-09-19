@@ -29,7 +29,7 @@ public class TransportListActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transport_list);
-        // setTitle("Transport Options"); created label in manifest - no longer need
+
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
@@ -62,9 +62,7 @@ public class TransportListActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            // fixing field clearing issue
             getOnBackPressedDispatcher().onBackPressed();
-            // might just use finish();
             return true;
         }
         return super.onOptionsItemSelected(item);

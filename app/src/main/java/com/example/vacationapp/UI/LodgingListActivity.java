@@ -58,9 +58,7 @@ public class LodgingListActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            // fixing field clearing issue
             getOnBackPressedDispatcher().onBackPressed();
-            // may just use finish();
             return true;
         }
         return super.onOptionsItemSelected(item);

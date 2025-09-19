@@ -33,7 +33,6 @@ import java.util.*;
 import java.util.List;
 
 public class VacationDetails extends BaseActivity {
-    // id and tag misalignment - trying to use final declaration for consistency
     public final class Keys {
         private Keys() {
         }

@@ -27,7 +27,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
 
         });
-        // creating associated method in VacationRepository
         VacationRepository repo = new VacationRepository(getApplication());
         repo.currentUserAsync(p -> {
             if (p == null) {

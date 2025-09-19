@@ -34,7 +34,6 @@ public class ReportActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_report);
 
-        // updated unnecessary shadow calls
         rv = findViewById(R.id.reportRecycler);
         adapter = new ReportAdapter();
 
@@ -47,7 +46,6 @@ public class ReportActivity extends BaseActivity {
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
 
-        // correcting dao building structure
         VacationDatabase db = VacationDatabase.getDatabase(getApplicationContext());
         VacationDao vDao = db.vacationDao();
         ExcursionDao eDao = db.excursionDao();

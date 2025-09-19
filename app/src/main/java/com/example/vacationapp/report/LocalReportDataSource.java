@@ -18,7 +18,7 @@ public class LocalReportDataSource implements ReportDataSource {
         this.vacationDao = vacationDao;
         this.excursionDao = excursionDao;
     }
-// joins vacations and excursions, fix getAllVacations error | possibly change to getmAllVacations**
+
     @Override
     public List<ReportRow> buildRows() {
         List<ReportRow> rows = new ArrayList<>();
