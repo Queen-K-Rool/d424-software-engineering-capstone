@@ -7,7 +7,7 @@ import java.util.concurrent.*;
 import com.example.vacationapp.dao.*;
 import com.example.vacationapp.entities.*;
 
-@Database(entities = {Vacation.class, Excursion.class, Lodging.class, Transport.class, UserProfile.class}, version = 10, exportSchema = false)
+@Database(entities = {Vacation.class, Excursion.class, Lodging.class, Transport.class, UserProfile.class}, version = 14, exportSchema = false)
 public abstract class VacationDatabase extends RoomDatabase {
 
     public abstract VacationDao vacationDao();

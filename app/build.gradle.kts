@@ -16,6 +16,26 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        create("release") {
+
+            storeType = "PKCS12"
+
+            val storeFilePath = project.findProperty("RELEASE_STORE_FILE") as String
+            val storePass = project.findProperty("RELEASE_STORE_PASSWORD") as String
+            val keyAlias = project.findProperty("RELEASE_KEY_ALIAS") as String
+            val keyPass = project.findProperty("RELEASE_KEY_PASSWORD") as String
+
+            storeFile = file(storeFilePath)
+            storePassword = storePass
+            this.keyAlias = keyAlias
+            keyPassword = keyPass
+
+
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
 
     buildTypes {
         release {
@@ -24,11 +44,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
+
     buildFeatures {
         viewBinding = true
-        namespace = "com.example.vacationapp"
     }
 
 

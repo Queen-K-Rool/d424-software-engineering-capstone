@@ -47,7 +47,7 @@ public class VacationList extends BaseActivity {
             startActivity(intent);
         });
 
-        RecyclerView recyclerView = findViewById(R.id.recyclerview);
+        recyclerView = findViewById(R.id.recyclerview);
         searchInput = findViewById(R.id.searchInput);
 
         vacationRepository = new VacationRepository(getApplication());
@@ -56,10 +56,11 @@ public class VacationList extends BaseActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setHasFixedSize(true);
 
-        vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+        vacationRepository.loadAllVacationsAsync(list ->
+                recyclerView.post(() -> vacationAdapter.setVacations(list)));
 
         // filtered search
-        EditText searchInput = findViewById(R.id.searchInput);
+        searchInput = findViewById(R.id.searchInput);
 
         if (searchInput != null) {
             searchInput.addTextChangedListener(new TextWatcher() {
@@ -77,9 +78,11 @@ public class VacationList extends BaseActivity {
                     final String q = (s == null) ? "" : s.toString();
                     pendingSearch = () -> {
                         if (q.isEmpty()) {
-                            vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+                            vacationRepository.loadAllVacationsAsync(list ->
+                                    recyclerView.post(() -> vacationAdapter.setVacations(list)));
                         } else {
-                            vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
+                            vacationRepository.searchVacationsAsync(q, list ->
+                                    recyclerView.post(() -> vacationAdapter.setVacations(list)));
                         }
                     };
                     debounceHandler.postDelayed(pendingSearch, 250);
@@ -100,9 +103,11 @@ public class VacationList extends BaseActivity {
         super.onResume();
         String q = (searchInput != null && searchInput.getText() != null) ? searchInput.getText().toString() : "";
         if (q.isEmpty()) {
-            vacationRepository.loadAllVacationsAsync(vacationAdapter::setVacations);
+            vacationRepository.loadAllVacationsAsync(list ->
+                    recyclerView.post(() -> vacationAdapter.setVacations(list)));
         } else {
-            vacationRepository.searchVacationsAsync(q, vacationAdapter::setVacations);
+            vacationRepository.searchVacationsAsync(q, list ->
+                    recyclerView.post(() -> vacationAdapter.setVacations(list)));
         }
     }
 

@@ -212,16 +212,34 @@ public class VacationDetails extends BaseActivity {
         vacationRepository.excursionsForVacationAsync(vacationID, excursionAdapter::setmExcursions);
 
         fab.setOnClickListener(v -> {
-            Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
-            add.putExtra(ExcursionDetails.Keys.VACATION_ID, vacationID);
+            if (vacationID > 0 || currentVacationId > 0) {
+                launchExcursion();
+                return;
+            }
+            String name  = editName.getText().toString().trim();
+            String hotel = editHotel.getText().toString().trim();
+            String start = editStartDate.getText().toString().trim();
+            String end   = editEndDate.getText().toString().trim();
 
-            add.putExtra("vacationId", currentVacationId);
-            add.putExtra(ExcursionDetails.Keys.START_DATE, editStartDate.getText().toString());
-            add.putExtra(ExcursionDetails.Keys.END_DATE, editEndDate.getText().toString());
-            startActivity(add);
+            if (name.isEmpty() || start.isEmpty() || end.isEmpty()) {
+                Toast.makeText(this, "Enter name, start, and end date first", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Vacation fresh = new Vacation(0, name, hotel, start, end, region);
+            vacationRepository.insertVacationReturningIdAsync(fresh, newId -> {
+                currentVacationId = newId;
+                vacationID = newId.intValue();
+
+                getIntent().putExtra("vacationId", newId);
+                getIntent().putExtra("vacationID", vacationID);
+
+                launchExcursion();
+            });
         });
         Button btnLodging = findViewById(R.id.btnLodging);
         if (btnLodging != null) {
+            btnLodging.setEnabled(true);
             btnLodging.setOnClickListener(v -> {
                 long idForNav = (currentVacationId > 0) ? currentVacationId : vacationID;
                 if (idForNav <= 0) {
@@ -238,6 +256,7 @@ public class VacationDetails extends BaseActivity {
         }
         Button btnTransport = findViewById(R.id.btnTransport);
         if (btnTransport != null) {
+            btnTransport.setEnabled(true);
             btnTransport.setOnClickListener(v -> {
                 long idForNav = (currentVacationId > 0) ? currentVacationId : vacationID;
                 if (idForNav <= 0) {
@@ -295,25 +314,26 @@ public class VacationDetails extends BaseActivity {
 
             Vacation vacation = new Vacation(
                     vacationID,
-                    name,
-                    hotel,
-                    start,
-                    end,
-                    region
+                    name, hotel, start, end, region
             );
 
             if (vacationID <= 0) {
-                vacationRepository.insertVacationReturningIdAsync(vacation, newId -> {
+                Vacation fresh = new Vacation(
+                        0,
+                        name, hotel, start, end, region
+                );
+                vacationRepository.insertVacationReturningIdAsync(fresh, newId -> {
                     currentVacationId = newId;
                     vacationID = newId.intValue();
+                    getIntent().putExtra("vacationId", newId);
+                    getIntent().putExtra("vacationID", newId.intValue());
                     Toast.makeText(this, "Vacation saved", Toast.LENGTH_SHORT).show();
-                    // finish();
+                    finish();
                 });
             } else {
                 vacationRepository.updateVacationAsync(vacation, () -> {
-                    currentVacationId = vacationID;
                     Toast.makeText(this, "Vacation updated", Toast.LENGTH_SHORT).show();
-                    // finish();
+                    finish();
                 });
             }
             return true;
@@ -321,30 +341,30 @@ public class VacationDetails extends BaseActivity {
 
         //share function
         else if (id == R.id.vacationshare) {
-            StringBuilder shareText = new StringBuilder();
-            shareText.append("Vacation: ").append(editName.getText().toString()).append("\n");
-            shareText.append("Hotel: ").append(editHotel.getText().toString()).append("\n");
-            shareText.append("Start: ").append(editStartDate.getText().toString()).append("\n");
-            shareText.append("End: ").append(editEndDate.getText().toString()).append("\n\n");
-            shareText.append("Excursions:\n");
-            for (Excursion e : vacationRepository.getmAllExcursions()) {
-                if (e.getVacationID() == vacationID) {
-                    shareText.append(" - ").append(e.getExcursionName())
-                            .append(" on ").append(e.getExcursionDate()).append("\n");
-
-                    if (e.getNote() != null && !e.getNote().trim().isEmpty()) {
-                        shareText.append(" — Note: ").append(e.getNote().trim());
+            vacationRepository.excursionsForVacationAsync(vacationID, list -> {
+                StringBuilder shareText = new StringBuilder();
+                shareText.append("Vacation: ").append(editName.getText().toString()).append("\n");
+                shareText.append("Hotel: ").append(editHotel.getText().toString()).append("\n");
+                shareText.append("Start: ").append(editStartDate.getText().toString()).append("\n");
+                shareText.append("End: ").append(editEndDate.getText().toString()).append("\n\n");
+                shareText.append("Excursions:\n");
+                if (list != null) {
+                    for (Excursion e : list) {
+                        if (e.getVacationID() == vacationID) {
+                            shareText.append(" - ").append(e.getExcursionName())
+                                    .append(" on ").append(e.getExcursionDate());
+                            if (e.getNote() != null && !e.getNote().trim().isEmpty()) {
+                                shareText.append(" — Note: ").append(e.getNote().trim());
+                            }
+                            shareText.append("\n");
+                        }
                     }
-
-                    shareText.append("\n");
-
                 }
-            }
-
-            Intent sendIntent = new Intent(Intent.ACTION_SEND);
-            sendIntent.putExtra(Intent.EXTRA_TEXT, shareText.toString());
-            sendIntent.setType("text/plain");
-            startActivity(Intent.createChooser(sendIntent, null));
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, shareText.toString());
+                sendIntent.setType("text/plain");
+                startActivity(Intent.createChooser(sendIntent, null));
+            });
             return true;
         }
 
@@ -373,34 +393,28 @@ public class VacationDetails extends BaseActivity {
                 Toast.makeText(this, "Please enter valid start/end dates (MM/DD/YYYY)", Toast.LENGTH_LONG).show();
             }
             return true;
-        } else if (id == R.id.vacationdelete) {
-
-            Vacation toDelete = null;
-            for (Vacation vac : vacationRepository.getmAllVacations()) {
-                if (vac.getVacationID() == vacationID) {
-                    toDelete = vac;
-                    break;
+        }
+        else if (id == R.id.vacationdelete) {
+            vacationRepository.excursionsForVacationAsync(vacationID, list -> {
+                int count = 0;
+                if (list != null) {
+                    for (Excursion ex : list) if (ex.getVacationID() == vacationID) count++;
                 }
-            }
-
-            if (toDelete == null) {
-                Toast.makeText(this, "Nothing to delete", Toast.LENGTH_LONG).show();
-                return true;
-            }
-
-
-            int numExcursions = 0;
-            for (Excursion ex : vacationRepository.getmAllExcursions()) {
-                if (ex.getVacationID() == vacationID) numExcursions++;
-            }
-
-            if (numExcursions == 0) {
-                vacationRepository.delete(toDelete);
-                Toast.makeText(this, toDelete.getVacationName() + " was deleted", Toast.LENGTH_LONG).show();
-                finish();
-            } else {
-                Toast.makeText(this, "Can't delete a vacation with excursions", Toast.LENGTH_LONG).show();
-            }
+                if (count > 0) {
+                    Toast.makeText(this, "Can't delete a vacation with excursions", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                vacationRepository.vacationByIdAsync(vacationID, v -> {
+                    if (v == null) {
+                        Toast.makeText(this, "Nothing to delete", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    vacationRepository.deleteVacationAsync(v, () -> {
+                        Toast.makeText(this, v.getVacationName() + " was deleted", Toast.LENGTH_LONG).show();
+                        finish();
+                    });
+                });
+            });
             return true;
         }
 
@@ -432,6 +446,14 @@ public class VacationDetails extends BaseActivity {
         return et.getText() == null || et.getText().toString().trim().isEmpty();
     }
 
+    private void launchExcursion() {
+        Intent add = new Intent(VacationDetails.this, ExcursionDetails.class);
+        add.putExtra(ExcursionDetails.Keys.VACATION_ID, vacationID);
+        add.putExtra("vacationId", currentVacationId);
+        add.putExtra(ExcursionDetails.Keys.START_DATE, editStartDate.getText().toString());
+        add.putExtra(ExcursionDetails.Keys.END_DATE,   editEndDate.getText().toString());
+        startActivity(add);
+    }
 
     private void scheduleNotification(long triggerTime, String message) {
         Intent intent = new Intent(this, MyReceiver.class);
