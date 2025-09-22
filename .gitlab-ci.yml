@@ -1,0 +1,12 @@
+stages:
+  - deploy
+
+pages:
+  stage: deploy
+  script:
+    - echo "Publishing GitLab Pages..."
+  artifacts:
+    paths:
+      - public
+  only:
+    - working_branch
