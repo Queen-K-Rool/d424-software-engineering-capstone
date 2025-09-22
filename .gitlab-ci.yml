@@ -1,12 +1,13 @@
-stages:
-  - deploy
-
 pages:
   stage: deploy
   script:
-    - echo "Publishing GitLab Pages..."
+    - mkdir -p public
+    - cp -r website/* public/
+    - mkdir -p public/downloads
+    - cp -r downloads/* public/downloads/
   artifacts:
     paths:
       - public
   only:
     - working_branch
+
