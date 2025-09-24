@@ -5,46 +5,105 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Vacation Planner — APK Download</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
-    header { padding: 2rem 1rem; text-align: center; background: #f6f7fb; }
-    main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
-    .card { border: 1px solid #e5e8ef; border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1rem 0; }
-    a.button { display: inline-block; padding: .8rem 1rem; border-radius: 10px; text-decoration: none; border: 1px solid #0e7afe; background: #0e7afe; color: #fff; }
-    footer { text-align: center; color: #666; font-size: .9rem; padding: 2rem 1rem; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.6;
+      background: linear-gradient(135deg, #f0f7ff, #e6f2ff);
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 2rem 1.5rem;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+      color: #0e7afe;
+    }
+    header p {
+      margin: 0.3rem 0;
+      font-size: 1rem;
+      color: #555;
+    }
+    .card {
+      border: 1px solid #e5e8ef;
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.2rem 0;
+      background: #fafbff;
+    }
+    h2 {
+      margin-top: 0;
+      color: #0e7afe;
+    }
+    a.button {
+      display: inline-block;
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid #0e7afe;
+      background: #0e7afe;
+      color: #fff;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+    a.button:hover {
+      background: #005fcc;
+    }
+    footer {
+      text-align: center;
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: 2rem;
+    }
   </style>
 </head>
 <body>
+<div class="container">
   <header>
     <h1>Vacation Planner</h1>
     <p>Version <strong>1.0.5</strong> — Signed Release</p>
     <p>Git tag: <strong>v1.0.5</strong></p>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Download</h2>
-      <p>
-        <a class="button" href="VacationPlanner-v1.0.5.apk" download>
-          Download APK — VacationPlanner-v1.0.5.apk
-        </a>
-      </p>
-    </section>
+  <section class="card">
+    <h2>Download</h2>
+    <p>
+      <a class="button" href="VacationPlanner-v1.0.5.apk" download>
+        Download APK — VacationPlanner-v1.0.5.apk
+      </a>
+    </p>
+  </section>
 
-    <section class="card">
-      <h2>About</h2>
-      <p>
-        Vacation Planner is a Kotlin Android app with local persistence (Room).
-        Choose vacation destinations, select activities, lodging and transportation.
-      </p>
-    </section>
+  <section class="card">
+    <h2>About</h2>
+    <p>
+      Vacation Planner is a Kotlin Android app with local persistence (Room).
+      Choose vacation destinations, select activities, lodging and transportation.
+    </p>
+  </section>
 
-    <section class="card">
-      <h2>Deployment Details</h2>
-      <p><strong>Hosting:</strong> GitLab Pages</p>
-      <p><strong>Repository:</strong> <a href="https://gitlab.com/wgu-gitlab-environment/student-repos/bdang4/d424-software-engineering-capstone.git">REPO URL</a></p>
-    </section>
-  </main>
+  <section class="card">
+    <h2>Deployment Details</h2>
+    <p><strong>Hosting:</strong> GitHub Pages</p>
+    <p><strong>Repository:</strong> <a href="https://github.com/Queen-K-Rool/d424-software-engineering-capstone">GitHub Repo</a></p>
+  </section>
+
+  <p style="text-align:center; margin-top:2rem;">
+    <a class="button" href="../">⬅ Back to Homepage</a>
+  </p>
 
   <footer>&copy; 2025 Brittany Dang</footer>
+</div>
 </body>
 </html>
+

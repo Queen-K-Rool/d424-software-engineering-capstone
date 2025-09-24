@@ -1,9 +1,67 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>VacationApp</title></head>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VacationApp</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.6;
+      background: linear-gradient(135deg, #f0f7ff, #e6f2ff);
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      text-align: center;
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 90%;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 2rem;
+      color: #0e7afe;
+    }
+    p {
+      margin: 1rem 0;
+      font-size: 1.1rem;
+    }
+    a.button {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      background: #0e7afe;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+    a.button:hover {
+      background: #005fcc;
+    }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #777;
+    }
+  </style>
+</head>
 <body>
+<div class="container">
   <h1>VacationApp</h1>
-  <p>Welcome to the project site.</p>
-  <p><a href="./downloads/">Go to Downloads</a></p>
+  <p>Welcome to the project site! 🚀</p>
+  <p>This app helps you plan your dream vacation with activities, lodging, and more.</p>
+  <a class="button" href="./downloads/">Go to Downloads</a>
+  <footer>&copy; 2025 Brittany Dang</footer>
+</div>
 </body>
 </html>
